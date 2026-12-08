@@ -53,6 +53,43 @@ export default {
       });
     }
 
+if (url.pathname === "/api/check-nav") {
+  try {
+    const response = await fetch(
+      "https://api.bilibili.com/x/web-interface/nav",
+      {
+        redirect: "manual",
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+
+    if (!response.ok) {
+      return json({
+        ok: false,
+        http_status: response.status
+      }, 502);
+    }
+
+    const data = await response.json();
+
+    return json({
+      ok: Boolean(
+        data.data?.wbi_img?.img_url &&
+        data.data?.wbi_img?.sub_url
+      ),
+      http_status: response.status,
+      api_code: data.code,
+      is_login: data.data?.isLogin,
+      wbi_available: Boolean(data.data?.wbi_img)
+    });
+  } catch (error) {
+    return json({
+      ok: false,
+      error: error.message
+    }, 502);
+  }
+}
+
     if (url.pathname === "/api/diagnose") {
       const bvid = url.searchParams.get("bvid");
 
